@@ -1,36 +1,36 @@
 #!/usr/bin/env bash
-# PocketDesk 中继服务 Docker 镜像的入口，也是容器里的 pocketdesk-relay 管理命令。
+# PouchDesk 中继服务 Docker 镜像的入口，也是容器里的 pouchdesk-relay 管理命令。
 #
-#   pocketdesk-relay run      容器主进程（默认）：生成配置，起控制服务和中继两个程序，收到 HUP 重新加载
-#   其余命令和装在服务器上的一样（status、info、devices、address…），在宿主机上用 docker exec -it pocketdesk-relay pocketdesk-relay <命令>
+#   pouchdesk-relay run      容器主进程（默认）：生成配置，起控制服务和中继两个程序，收到 HUP 重新加载
+#   其余命令和装在服务器上的一样（status、info、devices、address…），在宿主机上用 docker exec -it pouchdesk-relay pouchdesk-relay <命令>
 #
 # 配置、证书、钥匙、设备登记都在 /data（数据卷）；删容器重建、换新镜像，服务器信息都不变。
-# 和 install.sh 共用一份逻辑：镜像里拷成 /opt/pocketdesk-relay/lib/relay.sh，这里设 PD_RELAY_LIB=1 引用，只覆盖和 systemd 有关的部分。
+# 和 install.sh 共用一份逻辑：镜像里拷成 /opt/pouchdesk-relay/lib/relay.sh，这里设 PD_RELAY_LIB=1 引用，只覆盖和 systemd 有关的部分。
 #
 # 环境变量（都可以不写；写了每次启动都按它）：
 #   PD_ADDRESS        电脑、手机访问这台服务器用的 IP，默认自动检测（写了就不能用 address 命令改）
 #   PD_CONTROL_PORT   控制服务 TCP 端口，默认 50080
 #   PD_RELAY_PORT     中继 TCP 端口，默认 50443
 #   PD_STUN_PORT      打洞探测 UDP 端口，默认 3478
-#   PD_CONTAINER_NAME 提示里写的容器名，默认 pocketdesk-relay
+#   PD_CONTAINER_NAME 提示里写的容器名，默认 pouchdesk-relay
 
 # install.sh 里的同名变量引用时会被重置，先记下来
 ENV_ADDRESS=${PD_ADDRESS:-}
 ENV_CONTROL_PORT=${PD_CONTROL_PORT:-}
 ENV_RELAY_PORT=${PD_RELAY_PORT:-}
 ENV_STUN_PORT=${PD_STUN_PORT:-}
-NAME=${PD_CONTAINER_NAME:-pocketdesk-relay}
+NAME=${PD_CONTAINER_NAME:-pouchdesk-relay}
 
 PD_RELAY_LIB=1
 # shellcheck source=../install.sh
-. /opt/pocketdesk-relay/lib/relay.sh
+. /opt/pouchdesk-relay/lib/relay.sh
 
-IMAGE="ghcr.io/lifedever/pocketdesk-relay"
-CLI_CMD="docker exec -it $NAME pocketdesk-relay"
+IMAGE="ghcr.io/lifedever/pouchdesk-relay"
+CLI_CMD="docker exec -it $NAME pouchdesk-relay"
 # 都放在数据卷里
 CONF=/data/etc
 DATA=/data/lib
-RUN=/run/pocketdesk-relay
+RUN=/run/pouchdesk-relay
 ENV_FILE=$CONF/relay.env
 KEY_FILE=$CONF/authkey
 APIKEY_FILE=$CONF/apikey
@@ -200,7 +200,7 @@ cmd_status() {
         # 没有设备时控制服务返回 null
         devices="$(jq '. // [] | length' <<<"$json") 台，$(jq '[(. // [])[] | select(.online)] | length' <<<"$json") 台在线"
     fi
-    bold "PocketDesk 中继服务 $RELAY_SCRIPT_VERSION（Docker）"
+    bold "PouchDesk 中继服务 $RELAY_SCRIPT_VERSION（Docker）"
     echo "  控制服务  $(proc_state control-server)"
     echo "  中继      $(proc_state relay-server)"
     echo "  地址      $ADDRESS"
@@ -265,7 +265,7 @@ cmd_uninstall() {
 在宿主机上运行：
 
   卸载，保留数据（重新创建容器后服务器信息不变）：docker rm -f $NAME
-  彻底删除，不留数据（服务器信息作废）：            docker rm -f $NAME && docker volume rm pocketdesk-relay && docker rmi $IMAGE
+  彻底删除，不留数据（服务器信息作废）：            docker rm -f $NAME && docker volume rm pouchdesk-relay && docker rmi $IMAGE
 
 用 docker compose 的：在 compose 文件所在目录运行 docker compose down（彻底删除加 -v）
 云服务器安全组里放开的端口（TCP $CONTROL_PORT、TCP $RELAY_PORT、UDP $STUN_PORT）要在云服务商控制台里删除
@@ -275,12 +275,12 @@ EOF
 cmd_install() { die "Docker 版不用安装：改地址用 $CLI_CMD address，更新见 $CLI_CMD update"; }
 
 cmd_version() {
-    echo "PocketDesk 中继服务 $RELAY_SCRIPT_VERSION（Docker；控制服务程序 $HEADSCALE_VERSION，中继程序 $DERPER_VERSION）"
+    echo "PouchDesk 中继服务 $RELAY_SCRIPT_VERSION（Docker；控制服务程序 $HEADSCALE_VERSION，中继程序 $DERPER_VERSION）"
 }
 
 cmd_help() {
     cat <<EOF
-PocketDesk 中继服务 $RELAY_SCRIPT_VERSION（Docker）
+PouchDesk 中继服务 $RELAY_SCRIPT_VERSION（Docker）
 
 用法：$CLI_CMD <命令>
 

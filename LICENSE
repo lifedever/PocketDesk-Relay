@@ -23,4 +23,4 @@ SOFTWARE.
 This license covers the scripts and Docker files in this directory. The two
 programs they install are separate open-source projects under their own
 licenses (BSD-3-Clause); see "致谢与许可" in README.md. Their license texts are
-included in the Docker image at /usr/share/licenses/pocketdesk-relay/.
+included in the Docker image at /usr/share/licenses/pouchdesk-relay/.
